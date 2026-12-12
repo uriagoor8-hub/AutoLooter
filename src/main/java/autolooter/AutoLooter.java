@@ -202,7 +202,7 @@ public class AutoLooter {
 
     private boolean safe(ClientPlayerEntity p) {
         if (p.getHealth() + p.getAbsorptionAmount() < minHealth) { status = "paused: low health"; return false; }
-        if (p.isFallFlying()) { status = "paused: gliding"; return false; }
+        if (p.isGliding()) { status = "paused: gliding"; return false; }
         if (p.hasStatusEffect(StatusEffects.LEVITATION)) { status = "paused: levitating (shulker?)"; return false; }
         if (p.fallDistance > 3f) { status = "paused: falling"; return false; }
         if (hostileNear(p)) { status = "paused: hostile nearby"; return false; }
@@ -247,7 +247,7 @@ public class AutoLooter {
 
         int bottom = mc.world.getBottomY();
         boolean danger = p.getY() < bottom;                                   // already under the world
-        if (!danger && !p.isOnGround() && !p.isFallFlying() && !p.isTouchingWater() && !p.isClimbing()
+        if (!danger && !p.isOnGround() && !p.isGliding() && !p.isTouchingWater() && !p.isClimbing()
                 && !p.getAbilities().flying && p.getVelocity().y < -0.5) danger = voidBelow(p, bottom);
         if (!danger) return;
 
@@ -416,7 +416,7 @@ public class AutoLooter {
         if (pickupDrops && approach && p.getInventory().getEmptySlot() != -1) for (ItemEntity ie : mc.world.getEntitiesByClass(ItemEntity.class, box,
                 ie -> trophy(ie.getStack()))) {
             Target t = new Target(Kind.ITEM, ie.getBlockPos(), ie);
-            if (!banned(t)) c.add(new Cand(t, eye.distanceTo(ie.getPos())));
+            if (!banned(t)) c.add(new Cand(t, eye.distanceTo(new Vec3d(ie.getX(), ie.getY(), ie.getZ()))));
         }
 
         if (c.isEmpty()) return null;
